@@ -1,0 +1,24 @@
+name: ml_project
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  # Core Python (Use 3.12 for maximum ML compatibility)
+  - python=3.12
+  
+  # Data Science Stack
+  - numpy
+  - pandas
+  - scikit-learn
+  - scipy
+  - matplotlib-inline
+  
+  # Jupyter / Interactive
+  - ipykernel
+  - ipython
+  - jupyterlab
+  
+  # Utilities explicitly requested
+  - joblib
+  - psutil
+  - pip
