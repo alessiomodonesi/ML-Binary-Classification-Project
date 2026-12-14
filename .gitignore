@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# Machine learning artifacts
+best_model.pkl
+*.pkl
+*.joblib
+*.h5
+
+# Conda environment (recreated from environment.yaml)
+.envs/
+
+# OS / editor
+.DS_Store
+Icon?
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
