@@ -11,13 +11,13 @@ variable `best_model` for evaluation on unseen test sets.
 
 ```text
 .
-├── docs/                       Course material (grading rules)
+├── docs/                                   Course material (grading rules)
 └── project/
-    ├── README.md               Original assignment notes
-    ├── environment.yaml        Conda environment (Python 3.12, scikit-learn, pandas, numpy)
-    ├── project_studs.ipynb     Main notebook: training, model selection, evaluation
-    ├── train/train_set.csv     Training and validation data
-    └── test/test_set_sample.csv  Small sample test set
+    ├── README.md                           Original assignment notes
+    ├── environment.yaml                    Conda environment (Python 3.12, scikit-learn, pandas, numpy)
+    ├── Alessio_Modonesi_2244493.ipynb      Main notebook: training, model selection, evaluation
+    ├── train/train_set.csv                 Training and validation data
+    └── test/test_set_sample.csv            Small sample test set
 ```
 
 ## Setup
@@ -36,7 +36,7 @@ Only the packages already included in the environment can be used.
 Open the notebook from the `project/` directory so the relative data paths resolve:
 
 ```bash
-jupyter lab project/project_studs.ipynb
+jupyter lab project/Alessio_Modonesi_2244493.ipynb
 ```
 
 Run all cells to train and select the model, then evaluate it. The selected model
