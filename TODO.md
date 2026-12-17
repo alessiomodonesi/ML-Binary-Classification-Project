@@ -1,48 +1,95 @@
-# TODO
+# TODO List — Machine Learning Project 2026
 
-## Step 0 – Environment and template
+**Student ID / Seed:** `2244493`
 
-[x] Create the conda env from `environment.yaml`, open the notebook from `project/`, run it top to bottom as is. Confirm `seed` and that the eval cell writes `best_model.pkl`.
+**Submission filename:** `FirstName_LastName_ID_number.ipynb`
 
-## Step 1 – Split and standardize without touching `X`
+**Dataset:** Binary classification, 2000 samples, 16 features (`F1`–`F16`), target `type`
 
-[x] `X_scaled = StandardScaler().fit_transform(X)` on a copy (done). Everything CV-related uses `StratifiedKFold(5, shuffle=True, random_state=seed)`. For honest selection inside CV, wrap `Pipeline([StandardScaler(), model])`; for the final fit, fit the chosen model on `X_scaled` (no scaler in the saved `best_model`, unless it has other steps, otherwise the eval cell scales twice).
+## Step 0 — Setup and Notebook Constraints
 
-## Step 2 – Linear baselines
+- [x] Verify `seed = 2244493` is set correctly.
 
-[ ] `Perceptron`, `LogisticRegression` (L2, sweep `C` in a small grid: `0.01–100`), SVM linear. This gives the reference accuracy and a sanity check.
+- [x] Verify dataset loading and structure (2000 × 16, target `type`).
 
-## Step 3 – Regularization / feature work
+- [x] Rename the notebook exactly to `Alessio_Modonesi_2244493.ipynb` (otherwise 0 points).
 
-[ ] Ridge/Lasso-style penalty on the classifier, plus optional feature selection. Only keep this if it beats the plain linear baseline; with 16 features there is not much to cut.
+- [ ] Ensure `see_info = False` is set in the loading cell before submission.
 
-## Step 4 – Kernel SVM (lab 7)
+- [x] Do not modify the final `DO NOT CHANGE!` cell (it uses `StandardScaler().fit(X)` on `X_test` and saves `best_model` with `pickle`).
 
-[ ] RBF `SVC`, coarse grid on `C × gamma` (e.g. `5×5`, CV on the same folds). This is usually where the biggest jump happens on this kind of data.
+## Step 1 — Preprocessing and Validation Strategy
 
-## Step 5 – Tree-based models and ensembles (lab 8)
+- [x] Analyze the behavior of `StandardScaler` relative to the final evaluation cell.
 
-[ ] `DecisionTreeClassifier`: tune `max_depth`, `min_samples_leaf`, `ccp_alpha` (pruning), `criterion`. Unpruned trees overfit: compare CV score with training score.
-[ ] `RandomForestClassifier`: tune `n_estimators`, `max_depth`, `min_samples_leaf`, `max_features`; always pass `random_state=seed`, `n_jobs=-1`. Feature importances only if they help selection.
-[ ] Boosting (if covered in the labs, e.g. `AdaBoostClassifier`): tune `n_estimators`, `learning_rate`; default base is a depth-1 stump. Do not use `GradientBoosting`/`XGBoost` unless they appear in the labs.
-[ ] Keep only the tree/ensemble candidates that are competitive with kernel SVM on CV, to stay well inside the 2-hour limit.
+- [ ] Set up Cross-Validation: `cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)`.
 
-## Step 6 – Neural networks (lab 5)
+- [ ] During CV on raw `X`, **always** use `Pipeline([('scaler', StandardScaler()), ('model', model)])` to avoid *data leakage*.
 
-[ ] `MLPClassifier`: 1 and 2 hidden layers (e.g. `16/32/64`), `alpha` grid, `max_iter` high enough, fixed `seed`. Use `early_stopping=True` during search to keep the 2-hour budget. Skip Lab 6 (CNNs) — tabular data, no images.
+- [ ] For the final fit of the winning model, train directly on `X_scaled` (do not include a second `StandardScaler` inside `best_model`, otherwise it will scale twice during testing).
 
-## Step 7 – Clustering (lab 9)
+## Step 2 — Linear Models (Ref. Lab 2 and Lab 3)
 
-[ ] Clustering is unsupervised: it cannot predict `type` directly. Use it only for exploration or as extra features inside a `Pipeline` (e.g. `KMeans` cluster distance/one-hot via a transformer fitted on `X_scaled`). Add it to the candidate list only if CV shows an improvement; it must be inside `best_model` so it is applied to test data too.
+- [ ] `Perceptron` (wrapper of `SGDClassifier` with `loss='perceptron'`, `learning_rate='constant'`, `random_state=seed`).
 
-## Step 8 – Automatic selection and final model
+- [ ] `SGDClassifier` with `loss='log_loss'` and `loss='hinge'`, testing `l2`, `l1`, `elasticnet` regularization and various `alpha` values (`random_state=seed`).
 
-[ ] Put every candidate (model + hyperparameter grid) in one list, score all of them with the same CV folds, pick the best mean, refit on all `X_scaled`, and assign to `best_model`. The selection code, not a literal, produces it. Keep the CV score table for the report.
+- [ ] `LogisticRegression` with L2 and L1/ElasticNet regularization and grid on `C` (e.g., `[0.01, 0.1, 1, 10, 100]`, `random_state=seed`).
 
-## Step 9 – Clean submission
+- [ ] `LinearSVC` / `SVC(kernel='linear')` with grid on `C` (`random_state=seed`).
 
-[ ] Set `see_info = False` in the loading cell; remove every `print()` except the explanation.
-[ ] Make sure every estimator uses `random_state=seed` (and `np.random.seed(seed)` is already set).
-[ ] Restart kernel and run all cells: the sample evaluation cell must print a test score and write `best_model.pkl` (no `lambda` inside it).
-[ ] Check total runtime is well under 2 hours on a clean run.
-[ ] Write the ≤200-word explanation, including AI-tool disclosure.
+## Step 3 — Regularization and Feature Scaling
+
+- [ ] Check the impact of scaling on the condition number and convergence of linear/SGD models (as seen in Labs 2 and 3).
+
+- [ ] Compare the CV results of all regularized linear models on the same `StratifiedKFold(5)`.
+
+## Step 4 — Kernel SVM
+
+- [ ] `SVC(kernel='rbf', random_state=seed)` with grid on `C` and `gamma` (e.g., `C` in `[0.1, 1, 10, 100]`, `gamma` in `['scale', 'auto', 0.01, 0.1, 1]`).
+
+- [ ] Optionally test `kernel='poly'` if execution time remains low.
+
+## Step 5 — Decision Trees and Ensembles
+
+- [ ] `DecisionTreeClassifier(random_state=seed)` with tuning on `max_depth` and `ccp_alpha` pruning.
+
+- [ ] `RandomForestClassifier(random_state=seed, n_jobs=-1)` with tuning on `n_estimators`, `max_depth`, `min_samples_split`.
+
+- [ ] `AdaBoostClassifier(random_state=seed)` (if covered in the course syllabus).
+
+## Step 6 — Neural Networks (MLP)
+
+- [ ] `MLPClassifier(random_state=seed, max_iter=1000, early_stopping=True)`.
+
+- [ ] Grid on `hidden_layer_sizes`: `(16,)`, `(32,)`, `(64,)`, `(32, 16)`.
+
+- [ ] Grid on L2 regularization `alpha` (e.g., `[1e-4, 1e-3, 1e-2, 1e-1]`).
+
+## Step 7 — Clustering as Feature Engineering (Optional)
+
+- [ ] Test `KMeans(random_state=seed)` to add cluster distance features / labels inside a `Pipeline`.
+
+- [ ] Keep this step **only** if it actually improves the Cross-Validation score.
+
+## Step 8 — Automatic Selection, Export, and Final Verification
+
+- [ ] Gather all models and their respective grids into a single search structure (`GridSearchCV` on `cv`).
+
+- [ ] **Automatically** select the model with the best mean CV score and assign it to `best_model` (no hardcoded values).
+
+- [ ] Avoid `lambda` functions or unserializable local classes (for `pickle` compatibility).
+
+- [ ] Verify that `seed = 2244493` is passed to all randomized estimators.
+
+- [ ] Remove all unnecessary `print()` statements, leaving only the final explanation.
+
+- [ ] Write the final explanation (maximum **200 words**), including the AI usage disclosure.
+
+- [ ] Perform *Restart & Run All* from scratch and verify that:
+
+  * total execution time is well under 2 hours;
+
+  * there are no errors in the `DO NOT CHANGE!` cell;
+
+  * the final file is saved as `Name_Surname_2244493.ipynb`.
